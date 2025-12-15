@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>COVID-19 Premium Tracker</title>
+  <link rel="stylesheet" href="./assets/style.css">
+</head>
+
+<body>
+
+  <div class="covid">
+    <h1 class="title">COVID-19 LIVE CASES</h1>
+
+    <div class="search-box">
+      <input id="country" type="text" placeholder="Enter Country Name...">
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="card" class="card hidden">
+
+
+      <div class="stats">
+        <div class="box">
+          <h3>Total Cases</h3>
+          <p id="cases">0</p>
+        </div>
+
+        <div class="box">
+          <h3>Today Cases</h3>
+          <p id="todayCases">0</p>
+        </div>
+
+        <div class="box">
+          <h3>Deaths</h3>
+          <p id="deaths">0</p>
+        </div>
+
+        <div class="box">
+          <h3>Active</h3>
+          <p id="active">0</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <script>
+  document.getElementById("searchBtn").addEventListener("click", getCovid);
+
+  function getCovid() {
+    let country = document.getElementById("country").value.trim();
+
+    if (country === "") {
+      alert("Please enter state name");
+      return;
+    }
+
+    fetch("https://api.rootnet.in/covid19-in/stats/latest")
+      .then(req => req.json())
+      .then(res => {
+        const { regional } = res.data;
+
+        const data = regional.find(state =>
+          state.loc.toLowerCase() === country.toLowerCase()
+        );
+
+        if (!data) {
+          alert("State not found!");
+          return;
+        }
+
+        document.getElementById("cases").innerText = data.totalConfirmed.toLocaleString();
+
+        document.getElementById("todayCases").innerText = data.confirmedCasesIndian.toLocaleString();
+
+        document.getElementById("deaths").innerText = data.deaths.toLocaleString();
+
+        document.getElementById("active").innerText = (data.totalConfirmed - data.discharged - data.deaths).toLocaleString();
+
+        const card = document.getElementById("card");
+        card.classList.remove("hidden");
+        card.style.animation = "zoom 0.8s";
+      })
+      .catch(() => {
+        alert("Error fetching data!");
+      }); 
+  }
+</script>
+
+
+</body>
+
+</html>
